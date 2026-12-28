@@ -8,7 +8,7 @@ const cyl=(a,b,h,n,x=0,y=0,z=0)=>tr(new THREE.CylinderGeometry(a,b,h,n),x,y,z);
 export async function loadWorld(scene,R,phys,prog){
  const tl=new THREE.TextureLoader(),ltex=(u,srgb,rep=true)=>new Promise((ok,ko)=>tl.load(u,t=>{if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;ok(t)},undefined,()=>ko(Error('texture '+u))));
  const tex={};prog('Textures…',.05);
- const names=['brick','plaster','tiles','sett','slab','asphalt','grass','bark','rock'];const gl=new GLTFLoader(),models={};const MN={pot:'planter_pot_clay',bag:'trashbag',bench:'painted_wooden_bench',crate:'wooden_crate_02',bin:'metal_trash_can',terrace:'outdoor_table_chair_set_01',can:'can_rusted',stone:'moon_rock_02',bottles:'wine_bottles_01'};
+ const names=['brick','plaster','tiles','sett','slab','asphalt','grass','bark','rock'];const gl=new GLTFLoader(),models={};const MN={pot:'planter_pot_clay',bag:'trashbag',bench:'painted_wooden_bench',bin:'metal_trash_can',terrace:'outdoor_table_chair_set_01',can:'can_rusted',stone:'moon_rock_02',bottles:'wine_bottles_01'};
  let mask,mask2,meta,buf;
  await Promise.all([...names.flatMap(n=>[ltex(`tex/${n}_d.jpg`,true).then(t=>tex[n+'_d']=t),ltex(`tex/${n}_n.jpg`,false).then(t=>tex[n+'_n']=t)]),ltex('data/mask.png',false,false).then(t=>mask=t),ltex('data/mask2.webp',false,false).then(t=>mask2=t),
   ...Object.entries(MN).map(([k,n])=>gl.loadAsync(`models/${n}.glb`).then(g=>models[k]=g.scene)),fetch('data/city.json').then(r=>r.json()).then(j=>meta=j),fetch('data/city.bin').then(r=>r.arrayBuffer()).then(b=>buf=b)]);

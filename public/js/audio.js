@@ -21,7 +21,6 @@ export class Snd{
  whoosh(p){if(!this.c)return;this.noise(this.out(.5*p),700,1.1,.25,.6)}
  step(run,wet){if(!this.c)return;const o=this.out(run?.2:.11);this.noise(o,420+Math.random()*250,.8,.07,.9);this.noise(o,wet?3800:2100,1,wet?.12:.03,wet?.4:.25)}
  pick(){if(!this.c)return;const o=this.out(.4);this.noise(o,1300,1,.05,.8);this.noise(o,700,1,.06,.6,'bandpass',.05)}
- ok(big){if(!this.c)return;const o=this.out(.16);(big?[659,880,1319]:[659,988]).forEach((f,i)=>this.tone(o,f,.3,.7,'sine',i*.07))}
  bell(){if(!this.c)return;const o=this.out(.2,-.3);for(const[k,a]of[[.5,.6],[1,1],[1.19,.6],[1.5,.4],[2,.5],[2.7,.25]])this.tone(o,262*k,4.5/Math.sqrt(k),a*.35)}
  thunder(d){if(!this.c)return;const o=this.out(.9);this.noise(o,120,.5,3.2,1,'lowpass',d);this.noise(o,340,.5,1.1,.5,'lowpass',d)}
 }

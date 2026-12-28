@@ -5,7 +5,7 @@ fs.mkdirSync('public/models',{recursive:true});
 const files=async n=>(await fetch('https://api.polyhaven.com/files/'+n)).json();
 const get=async u=>Buffer.from(await(await fetch(u)).arrayBuffer());
 const T={brick:'brick_wall_006',plaster:'plastered_wall',tiles:'clay_roof_tiles_02',sett:'square_cobblestone',slab:'rectangular_paving',asphalt:'asphalt_04',grass:'leafy_grass',bark:'bark_platanus',rock:'rock_face_03'};
-const M=['planter_pot_clay','trashbag','painted_wooden_bench','wooden_crate_02','metal_trash_can','outdoor_table_chair_set_01','can_rusted','moon_rock_02','wine_bottles_01'];
+const M=['planter_pot_clay','trashbag','painted_wooden_bench','metal_trash_can','outdoor_table_chair_set_01','can_rusted','moon_rock_02','wine_bottles_01'];
 const tex=async([k,n])=>{try{const f=await files(n);const pick=(re)=>{const key=Object.keys(f).find(x=>re.test(x));return key&&f[key]['1k']?.jpg?.url};
  const d=pick(/^(diffuse|diff|col.*|.*_diff.*)$/i),nn=pick(/^nor_gl$/i),r=pick(/^rough$/i);
  const [db,nb,rb]=await Promise.all([d,nn,r].map(u=>u?get(u):null));
