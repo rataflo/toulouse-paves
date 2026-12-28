@@ -1,16 +1,16 @@
 // IGN BD TOPO + LiDAR HD + OSM → géométrie compacte de l'hypercentre (repère local : x=est, z=sud, mètres)
 import fs from 'fs';import proj4 from 'proj4';import cdt2d from 'cdt2d';import cleanPSLG from 'clean-pslg';import sharp from 'sharp';
 proj4.defs('L93','+proj=lcc +lat_0=46.5 +lon_0=3 +lat_1=49 +lat_2=44 +x_0=700000 +y_0=6600000 +ellps=GRS80 +units=m +no_defs');
-const {cx,cy,X0,Z0,S}=JSON.parse(fs.readFileSync('data-raw/frame.json'));const BASE=140,X1=X0+S,Z1=Z0+S;const inb=(x,z,m)=>x>X0+m&&x<X1-m&&z>Z0+m&&z<Z1-m;const T0=Date.now(),tick=n=>console.log(((Date.now()-T0)/1000).toFixed(1)+'s',n);
+const {cx,cy,X0,Z0,S}=JSON.parse(fs.readFileSync('data-raw/frame.json'));const TOUR=[816.8,-570.1],BASE=140,X1=X0+S,Z1=Z0+S;const inb=(x,z,m)=>x>X0+m&&x<X1-m&&z>Z0+m&&z<Z1-m;const T0=Date.now(),tick=n=>console.log(((Date.now()-T0)/1000).toFixed(1)+'s',n);
 const ll=proj4('WGS84','L93');const P=g=>{const p=ll.forward([g.lon,g.lat]);return[p[0]-cx,cy-p[1]]};
 const f32=f=>{const b=fs.readFileSync(f);return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};
 const mns=f32('data-raw/mns.bil'),mnt=f32('data-raw/mnt.bil');
 const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
 const samp=(a,n)=>(x,z)=>{const s=n/S,u=cl((x-X0)*s-.5,0,n-1.001),v=cl((z-Z0)*s-.5,0,n-1.001),i=u|0,j=v|0,f=u-i,g=v-j;return(a[j*n+i]*(1-f)+a[j*n+i+1]*f)*(1-g)+(a[(j+1)*n+i]*(1-f)+a[(j+1)*n+i+1]*f)*g};
-const ground=samp(mnt,1600);
+const ground=samp(mnt,S);
 // médiane 3×3 du MNS (retire antennes / souches)
-const med=new Float32Array(mns.length);{const n=3200,w=new Float32Array(9);med.set(mns);for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){let k=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const v=mns[(j+b)*n+i+a];let q=k++;while(q>0&&w[q-1]>v){w[q]=w[q-1];q--}w[q]=v}med[j*n+i]=w[4]}}
-tick('médiane');const surf=samp(med,3200);
+const med=new Float32Array(mns.length);{const n=2*S,w=new Float32Array(9);med.set(mns);for(let j=1;j<n-1;j++)for(let i=1;i<n-1;i++){let k=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const v=mns[(j+b)*n+i+a];let q=k++;while(q>0&&w[q-1]>v){w[q]=w[q-1];q--}w[q]=v}med[j*n+i]=w[4]}}
+tick('médiane');const surf=samp(med,2*S);
 const osm=JSON.parse(fs.readFileSync('data-raw/osm2.json')).elements;
 const bat=JSON.parse(fs.readFileSync('data-raw/bat.json'));
 const rnd=(s=>()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0,((s^s>>>14)>>>0)/4294967296)))(31);
@@ -22,6 +22,8 @@ const area=r=>{let s=0;for(let i=0,j=r.length-1;i<r.length;j=i++)s+=r[j][0]*r[i]
 const B=[];for(const f of bat){const p=f.properties;if(p.etat_de_l_objet&&p.etat_de_l_objet!=='En service')continue;for(const poly of f.geometry.coordinates){
  const rings=poly.map(r=>{let q=r.slice(0,-1).map(c=>[c[0]-cx,cy-c[1]]);q=q.filter((c,i)=>{const d=q[(i+1)%q.length];return Math.hypot(c[0]-d[0],c[1]-d[1])>.06});return q}).filter(r=>r.length>2);
  if(!rings.length||Math.abs(area(rings[0]))<6)continue;
+ // emprise de la future tour Occitanie (ancien tri postal) : parcelle dégagée
+ {const c=rings[0].reduce((a,p)=>[a[0]+p[0]/rings[0].length,a[1]+p[1]/rings[0].length],[0,0]);if(Math.hypot(c[0]-TOUR[0],c[1]-TOUR[1])<34||inRing(rings[0],...TOUR)){console.log('parcelle de la tour : bâtiment retiré',c.map(v=>v|0),area(rings[0])|0);continue}}
  // extérieur orienté pour que la normale sortante soit (dz,-dx)
  rings.forEach((r,i)=>{if((area(r)>0)!==(i===0))r.reverse()});
  B.push({rings,p,id:B.length})}}
@@ -43,8 +45,16 @@ for(const w of WAT){const v=[],cells=[];let z0=1e9,z1=-1e9;for(const g of w.ring
 const BR=[],deck=new Uint8Array(N*N);
 for(const e of osm)if(e.type==='way'&&e.tags?.man_made==='bridge'&&e.geometry){const po=e.geometry.map(P);if(!po.some(p=>inb(p[0],p[1],0)))continue;let ox=0,oz=0;const q=po.slice(1);for(const p of q){ox+=p[0]/q.length;oz+=p[1]/q.length}
  let best=[0,1,0];for(let a=0;a<180;a++){const c=Math.cos(a/57.2958),d=Math.sin(a/57.2958);let lo=1e9,hi=-1e9;for(const p of q){const t=(p[0]-ox)*c+(p[1]-oz)*d;lo=Math.min(lo,t);hi=Math.max(hi,t)}if(hi-lo>best[0])best=[hi-lo,c,d,lo,hi]}
- let[L,ax,az,lo,hi]=best;const st=2,n=Math.max(2,Math.ceil(L/st)+1),sec=[];for(let i=0;i<n;i++){const t=lo+Math.min(L-.02,Math.max(.02,i*L/(n-1))),px=ox+ax*t,pz=oz+az*t;const xs=[];for(let k=1;k<po.length;k++){const a=po[k-1],b=po[k],ta=(a[0]-px)*ax+(a[1]-pz)*az,tb=(b[0]-px)*ax+(b[1]-pz)*az;if((ta>0)!==(tb>0)){const f=ta/(ta-tb),x=a[0]+(b[0]-a[0])*f-px,z=a[1]+(b[1]-a[1])*f-pz;xs.push(-x*az+z*ax)}}xs.sort((a,b)=>a-b);if(xs.length<2){xs.length=0;xs.push(-1,1)}
+ let[L,ax,az,lo,hi]=best;const st=2,sec=[];let n=Math.max(2,Math.ceil(L/st)+1);for(let i=0;i<n;i++){const t=lo+Math.min(L-.02,Math.max(.02,i*L/(n-1))),px=ox+ax*t,pz=oz+az*t;const xs=[];for(let k=1;k<po.length;k++){const a=po[k-1],b=po[k],ta=(a[0]-px)*ax+(a[1]-pz)*az,tb=(b[0]-px)*ax+(b[1]-pz)*az;if((ta>0)!==(tb>0)){const f=ta/(ta-tb),x=a[0]+(b[0]-a[0])*f-px,z=a[1]+(b[1]-a[1])*f-pz;xs.push(-x*az+z*ax)}}xs.sort((a,b)=>a-b);if(xs.length<2){xs.length=0;xs.push(-1,1)}
   const h=[];for(let u=xs[0]+1;u<xs.at(-1)-1;u+=.5)for(const dt of[-1,0,1])h.push(surf(px-az*u+ax*dt,pz+ax*u+az*dt));h.sort((a,b)=>a-b);sec.push([t,xs[0],xs.at(-1),h.length?h[h.length*.35|0]:surf(px,pz)])}
+ // grands ponts : l'axe trouvé suit la diagonale du contour ; on le recale sur la ligne médiane,
+ // puis on prolonge le tablier selon le LiDAR jusqu'à la terre ferme (viaducs d'accès absents d'OSM)
+ if(/^Pont (Neuf|Saint-Pierre)$/.test(e.tags.name||'')){const md=a=>a.sort((p,q)=>p-q)[a.length>>1],wd=sec.map(q=>q[2]-q[1]).sort((p,q)=>p-q),mw=wd[wd.length*.3|0],ok=sec.filter(q=>Math.abs(q[2]-q[1]-mw)<mw*.15),sl=[];
+  for(let i=0;i<ok.length;i++)for(let j=i+(ok.length>>1);j<ok.length;j++)sl.push((ok[j][1]+ok[j][2]-ok[i][1]-ok[i][2])/2/(ok[j][0]-ok[i][0]));
+  const k=md(sl),c=md(ok.map(q=>(q[1]+q[2])/2-k*q[0])),H=Math.hypot(1,k),w=mw/H/2;ox-=az*c;oz+=ax*c;[ax,az]=[(ax-az*k)/H,(az+ax*k)/H];
+  const at2=(t,u)=>[ox+ax*t-az*u,oz+az*t+ax*u],land=t=>[-.6,0,.6].every(f=>{const q=at2(t,f*w);return surf(...q)-ground(...q)<.6}),yc=t=>md([-.4,-.2,0,.2,.4].map(f=>surf(...at2(t,f*w))));
+  const end=(t,d)=>{for(let i=0;i<70&&!land(t);i++){if(Math.abs(yc(t+d)-yc(t))>1.2)break;t+=d}return t};
+  lo=end(ok[0][0]*H,-1);hi=end(ok.at(-1)[0]*H,1);L=hi-lo;n=Math.ceil(L/st)+1;sec.length=0;for(let i=0;i<n;i++){const t=lo+L*i/(n-1),h=[];for(let u=-w+1;u<w-1;u+=.5)for(const dt of[-1,0,1])h.push(surf(...at2(t+dt,u)));h.sort((a,b)=>a-b);sec.push([t,-w,w,h[h.length*.35|0]])}}
  // profil lissé
  const ys=sec.map(q=>q[3]);const m1=ys.map((_,i)=>{const w=ys.slice(Math.max(0,i-4),i+5).sort((a,b)=>a-b);return w[w.length>>1]});sec.forEach((q,i)=>{const w=m1.slice(Math.max(0,i-4),i+5);q[3]=w.reduce((a,b)=>a+b,0)/w.length});
  const id=BR.length;BR.push({n:e.tags.name||'',o:[ox,oz],a:[ax,az],sec});for(let j=0;j<sec.length-1;j++)for(let k=0;k<=L/(n-1)*3;k++){const f=k/(L/(n-1)*3),A=sec[j],B=sec[j+1],t=A[0]+(B[0]-A[0])*f,u0=A[1]+(B[1]-A[1])*f,u1=A[2]+(B[2]-A[2])*f;for(let u=u0+.2;u<u1-.2;u+=.3){const i=(ox+ax*t-az*u-X0)*2|0,jj=(oz+az*t+ax*u-Z0)*2|0;if(i>=0&&jj>=0&&i<N&&jj<N)deck[jj*N+i]=id+1}}
@@ -82,11 +92,11 @@ for(const b of B){const[x0,z0,x1,z1]=b.bb;const pr=b.p;
  b.eave=eave;
  const year=+(pr.date_d_apparition||'0').slice(0,4),mat=pr.materiaux_des_murs||'';const h0=hash(b.id,1);
  let style=isCap?3:isCh?4:year>1955&&/[35]/.test(mat[0]||'')||year>1965&&year<2000&&h0<.6?5:/4/.test(mat)?(h0<.62?0:1):/^1/.test(mat)?2:h0<.55?0:h0<.88?1:2;if(!isCh&&(brickB.some(r=>inRing(r,ix,iz))||Math.hypot(ix+578,iz-578)<85||Math.hypot(ix+933,iz-522)<110))style=0;
- b.style=style;
+ b.style=style;const flat=!isCh&&!isCap&&(style===5||eave-gmin>20); // immeubles récents ou hauts : acrotère net, sans bords affaissés
  // arêtes densifiées, hauteur d'égout par sommet
  const pts=[],edges=[],ptH=[];const addP=(x,z,h)=>{pts.push([x,z]);ptH.push(h);return pts.length-1};
  for(const r of b.rings){const n=r.length;
-  const vh=(x,z,nx,nz)=>{let h=Math.min(surf(x-nx*.9,z-nz*.9),surf(x-nx*1.5,z-nz*1.5));if(Math.abs(h-eave)<(isCh?0.8:3.6)||h<gmin+2.5)h=eave;return cl(h,gmin+2.5,Math.max(top,eave))};
+  const vh=(x,z,nx,nz)=>{let h=Math.min(surf(x-nx*.9,z-nz*.9),surf(x-nx*1.5,z-nz*1.5));if(Math.abs(h-eave)<(isCh?0.8:3.6)||h<gmin+2.5||flat&&h<eave)h=eave;return cl(h,gmin+2.5,Math.max(top,eave))};
   // facades = suites d'arêtes presque colinéaires
   const dir=i=>{const a=r[i%n],c=r[(i+1)%n];return Math.atan2(c[1]-a[1],c[0]-a[0])};const len=i=>{const a=r[i%n],c=r[(i+1)%n];return Math.hypot(c[0]-a[0],c[1]-a[1])};
   const brk=i=>{let d=Math.abs(dir(i%n)-dir((i+n-1)%n));if(d>Math.PI)d=2*Math.PI-d;return d>.2};
@@ -128,7 +138,7 @@ for(const b of B){const[x0,z0,x1,z1]=b.bb;const pr=b.p;
   const base=pts.length;nodes.forEach(o=>addP(o[0],o[1],vh(o[0],o[1],o[2],o[3])));for(let q=0;q<nodes.length;q++)edges.push([base+q,base+(q+1)%nodes.length])}
  const nb=pts.length;const step=isCh?1.2:2;
  for(let x=Math.ceil(x0/step)*step;x<x1;x+=step)for(let z=Math.ceil(z0/step)*step;z<z1;z+=step){if(at(x,z)!==b.id)continue;let ok=true;for(let e=0;e<edges.length&&ok;e++){const a=pts[edges[e][0]],c=pts[edges[e][1]],dx=c[0]-a[0],dz=c[1]-a[1],t=cl(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<.8)ok=false}
-  if(ok)addP(x,z,cl(surf(x,z),gmin+2.5,Math.max(top,eave)))}
+  if(ok)addP(x,z,cl(surf(x,z),flat?Math.min(eave,top)-.4:gmin+2.5,Math.max(top,eave)))}
  let tri=[];const pp=pts.map(p=>p.slice()),ee=edges.map(e=>e.slice());try{cleanPSLG(pp,ee);tri=cdt2d(pp,ee,{exterior:false})}catch(e){console.log('cdt',b.id,e.message)}
  // après nettoyage les indices peuvent changer : hauteur du point source le plus proche
  const key=p=>Math.round(p[0]*50)+','+Math.round(p[1]*50),mp=new Map(pts.map((p,i)=>[key(p),ptH[i]]));
@@ -205,7 +215,7 @@ const up=async(a,G)=>sharp(Buffer.from(a.map(v=>cl(v*200,0,255))),{raw:{width:G,
 const lr=await up(lam,G),sr=await up(sky,G2);const o2=Buffer.alloc(W*W*3);for(let i=0;i<W*W;i++){o2[i*3]=mr[i];o2[i*3+1]=lr[i];o2[i*3+2]=sr[i]}
 await sharp(o2,{raw:{width:W,height:W,channels:3}}).webp({quality:90,effort:2}).toFile('public/data/mask2.webp');
 // ---------- écriture
-const TN=501,CS=S/(TN-1),ter=new Int16Array(TN*TN),wl=new Int16Array(TN*TN).fill(-32000);for(let j=0;j<TN;j++)for(let i=0;i<TN;i++){const x=Math.min(X1-.3,i*CS+X0),z=Math.min(Z1-.3,j*CS+Z0),c=cellAt(x,z);let h=ground(x,z);if(wlev[c]>-900){h=Math.min(h,wlev[c]-1.7);wl[j*TN+i]=Math.round((wlev[c]-BASE)*100)}ter[j*TN+i]=Math.round((h-BASE)*100)}
+const TN=661,CS=S/(TN-1),ter=new Int16Array(TN*TN),wl=new Int16Array(TN*TN).fill(-32000);for(let j=0;j<TN;j++)for(let i=0;i<TN;i++){const x=Math.min(X1-.3,i*CS+X0),z=Math.min(Z1-.3,j*CS+Z0),c=cellAt(x,z);let h=ground(x,z);if(wlev[c]>-900){h=Math.min(h,wlev[c]-1.7);wl[j*TN+i]=Math.round((wlev[c]-BASE)*100)}ter[j*TN+i]=Math.round((h-BASE)*100)}
 // murs de quai verticaux le long de l'eau, avec un couronnement qui recouvre le terrain creusé derrière
 const quay=[],carve=new Uint8Array(TN*TN);for(const w of WAT)if(w.lev!==undefined)for(const g of w.rings){const pts=[];for(let i=0;i<g.length;i++){const a=g[i],b=g[(i+1)%g.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)continue;const m=Math.ceil(L/3);for(let q=0;q<m;q++)pts.push([a[0]+(b[0]-a[0])*q/m,a[1]+(b[1]-a[1])*q/m])}
  const n=pts.length;if(n<4)continue;const V=pts.map((p,i)=>{if(!inb(p[0],p[1],3))return null;const a=pts[(i+n-1)%n],b=pts[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;let nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;const lv=(x,z)=>{const c=cellAt(x,z);return c>=0?wlev[c]:-1e3};const A=lv(p[0]+nx*2,p[1]+nz*2)>-900,B2=lv(p[0]-nx*2,p[1]-nz*2)>-900;if(A===B2)return null;if(A){nx=-nx;nz=-nz}const h=[1.2,2.2,4.4,6.8].map(d=>ground(p[0]+nx*d,p[1]+nz*d));if(h[1]-w.lev<1.3||h[1]-w.lev>13)return null;h[0]=Math.max(h[0],h[1]-.4);return{p,nx,nz,h,lev:w.lev}});

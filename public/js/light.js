@@ -6,8 +6,8 @@ uniform sampler2D uMask2,uTer;uniform float uLamp,uWet,uRain,uSnow,uTime,uLit,uS
 float h11(float n){return fract(sin(n*127.1)*43758.5453);}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
-vec2 cUV(vec2 p){return vec2((p.x+1150.)/1600.,1.-(p.y+450.)/1600.);}
-float terY(vec2 p){return texture2D(uTer,(p+vec2(1150.,450.))/1603.2+.5/501.).r;}
+vec2 cUV(vec2 p){return vec2((p.x+1150.)/2112.,1.-(p.y+850.)/2112.);}
+float terY(vec2 p){return texture2D(uTer,(p+vec2(1150.,850.))/2115.2+.5/661.).r;}
 `;
 const LIGHT=`
 {vec3 wn=inverseTransformDirection(normal,viewMatrix);vec3 cm=texture2D(uMask2,cUV(vWP.xz+wn.xz*1.3)).rgb;float hh=vWP.y-terY(vWP.xz);

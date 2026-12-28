@@ -43,7 +43,7 @@ export class Sky{
   const ws=w.wind_speed_10m/3.6,wa=(w.wind_direction_10m+180)*Math.PI/180;u.wind.value.set(-Math.sin(wa),Math.cos(wa)).multiplyScalar(ws*.0016);this.ru.w.value.set(Math.sin(wa),-Math.cos(wa)).multiplyScalar(ws*.5);this.wind=ws;
   const sunI=(a[3]+(b[3]-a[3])*t)*(1-cov*.93);this.moon=night>.6;if(this.moon){this.dir.set(.45,.75,.35).normalize();this.sun.color.set('#8fa8d8');this.sun.intensity=.10*(1-cov*.85)}else{this.dir.copy(sd);if(this.dir.y<.05)this.dir.y=.05;this.sun.color.set('#fff1dd').lerp(new THREE.Color('#ff9a50'),ss(deg,18,2));this.sun.intensity=4.6*sunI}
   this.scene.fog.color.copy(u.hor.value).lerp(u.cd.value,cov*.5);if(night>.5)this.scene.fog.color.setRGB(.022,.018,.018);const fogW=w.visibility<1000||w.weather_code===45||w.weather_code===48;if(fogW&&night>.5)this.scene.fog.color.setRGB(.085,.055,.035);
-  this.scene.fog.density=Math.min(.035,Math.max(.0011,2.6/Math.max(w.visibility,60)));
+  this.scene.fog.density=Math.min(.035,Math.max(.0007,2.6/Math.max(w.visibility,60)));
   const snow=[71,73,75,77,85,86].includes(w.weather_code),wet=w.precipitation>0||[51,53,55,61,63,65,80,81,82,95,96,99].includes(w.weather_code);
   this.rainI=wet&&!snow?Math.min(1,.3+w.precipitation/5):0;this.rain.visible=this.rainI>0;this.snow.visible=snow;this.ru.a.value=snow?1:this.rainI;this.ru.col.value.setScalar(.10+.6*day);this.rain.geometry.setDrawRange(0,snow?18000:Math.floor(18000*Math.max(.25,this.rainI)/2)*2);
   U.uWet.value=wet&&!snow?1:Math.max(0,((w.relative_humidity_2m||60)-80)/40);U.uRain.value=this.rainI;U.uSnow.value=snow?1:0;U.uLamp.value=ss(deg,2,-5)*4.6;this.night=night;this.day=day;

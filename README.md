@@ -1,6 +1,6 @@
 # Pavés de Toulouse
 
-Jeu 3D à la première personne (Three.js) : on ramasse des pavés, briques, bouteilles, boîtes de cassoulet ou boules de pétanque dans les rues de Toulouse, puis on les lance. L'hypercentre, la Garonne et Saint-Cyprien (1,6 × 1,6 km) sont reconstruits à partir de données ouvertes. L'heure et la météo sont celles de Toulouse en direct.
+Jeu 3D à la première personne (Three.js) : on ramasse des pavés, briques, bouteilles, boîtes de cassoulet ou boules de pétanque dans les rues de Toulouse, puis on les lance. L'hypercentre, la Garonne, Saint-Cyprien et le quartier Matabiau (2,1 × 2,1 km) sont reconstruits à partir de données ouvertes. L'heure et la météo sont celles de Toulouse en direct.
 
 ## Jouer
 
@@ -20,6 +20,7 @@ Sous Windows, on peut aussi double-cliquer sur `JOUER.bat`. Le jeu s'ouvre sur h
 | Clic droit sans objet à portée | viser, voir la trajectoire |
 | Molette, `&` à `_` | choisir l'objet |
 | Espace, C | sauter, s'accroupir |
+| V | voler (Espace monter, C descendre, Maj accélérer), V pour revenir à pied |
 | L, M, N | lampe, carte, son |
 | Échap ou P | pause |
 
@@ -41,4 +42,8 @@ Il faut créer le dossier `data-raw` avant de commencer. `node tools/assets.mjs`
 - Textures et modèles : [Poly Haven](https://polyhaven.com), CC0
 - Bibliothèques copiées dans `public/lib` : Three.js (MIT), Rapier (Apache 2.0)
 
-Les façades sont générées de façon procédurale : volumes, hauteurs et toits sont réels, le détail des fenêtres et des vitrines est inventé.
+- Façades photographiques : Wikimedia Commons, CC BY-SA 4.0, voir [CREDITS.md](CREDITS.md)
+
+Le Capitole, la place du Capitole, Notre-Dame-du-Taur, Saint-Sernin et les n° 21, 36 et 52 de la rue du Taur portent de vraies photos redressées. Ailleurs, les façades sont générées : volumes, hauteurs et toits sont réels, le détail des fenêtres et des vitrines est inventé.
+
+La tour Occitanie est un projet qui n'est pas construit. Le modèle est une interprétation libre, à son emplacement prévu, d'après la hauteur, le nombre d'étages et le ruban végétal annoncés.
