@@ -1,0 +1,9 @@
+// captures de contrôle : node tools/shot.mjs nom:x,z,yaw,pitch,heure,meteo[,y] …
+import p from 'puppeteer-core';import fs from 'fs';fs.mkdirSync('data-raw/shots',{recursive:true});
+const b=await p.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:'new',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--window-size=1280,720','--mute-audio']});
+const g=await b.newPage();await g.setViewport({width:1280,height:720});g.on('console',m=>{if(/error|warn/.test(m.type()))console.log(m.type(),m.text().slice(0,1500))});g.on('pageerror',e=>console.log('PAGEERR',e.message));
+const t=Date.now();await g.goto(process.env.URL||'http://localhost:5173/');await g.waitForFunction('window.__jeu&&!document.getElementById("menu").hidden||!document.getElementById("err").hidden',{timeout:70000});console.log('chargé',Date.now()-t,'ms',await g.evaluate(()=>document.getElementById('err').textContent||(()=>{const r=__jeu.renderer.getContext();const e=r.getExtension('WEBGL_debug_renderer_info');return e&&r.getParameter(e.UNMASKED_RENDERER_WEBGL)})()));
+if(process.env.MENU){await new Promise(r=>setTimeout(r,1500));await g.screenshot({path:'data-raw/shots/menu.png'})}
+await g.evaluate(()=>{__jeu.noScale=true;__jeu.start('libre')});
+for(const a of process.argv.slice(2)){const[n,v]=a.split(':');const[x,z,yaw,pitch,h,m,y]=v.split(',');await g.evaluate((x,z,yaw,pitch,h,m,y)=>{const J=__jeu;J.sky.sel.hour=h||'reel';J.sky.sel.met=m||'reel';J.apply();J.P.yaw=yaw*Math.PI/180;J.P.pitch=pitch*Math.PI/180;J.body.setTranslation({x,y:J.topY(x,z)+1+(y||0),z},true);J.P.v.set(0,0,0);if(y){J.fly=1}},+x,+z,+yaw,+pitch,h,m,+y||0);await new Promise(r=>setTimeout(r,+y?250:1100));await g.screenshot({path:`data-raw/shots/${n}.png`});console.log(n,await g.evaluate(()=>`fps ${(__jeu.fps||0).toFixed(0)} appels ${__jeu.renderer.info.render.calls} pos ${__jeu.cam.position.toArray().map(v=>v.toFixed(1))}`))}
+await b.close();

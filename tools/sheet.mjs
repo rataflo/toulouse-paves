@@ -1,0 +1,3 @@
+// planche-contact : node tools/sheet.mjs a b c …
+import sharp from 'sharp';const n=process.argv.slice(2),w=900,h=506;
+await sharp({create:{width:w*2,height:h*Math.ceil(n.length/2),channels:3,background:'#000'}}).composite(await Promise.all(n.map(async(f,i)=>({input:await sharp(`data-raw/shots/${f}.png`).resize(w,h).toBuffer(),left:i%2*w,top:(i>>1)*h})))).jpeg({quality:88}).toFile('data-raw/shots/sheet.jpg');
