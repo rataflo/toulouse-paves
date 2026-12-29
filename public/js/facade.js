@@ -18,14 +18,23 @@ void facade(){
  vec2 uv=vFuv;vec3 N=normalize(vFn),T=vec3(-N.z,0.,N.x),V=normalize(vWP-cameraPosition);vec3 d=vec3(dot(V,T),V.y,max(-dot(V,N),.04));
  vec2 fw=max(fwidth(uv),vec2(.0008));float w=max(fw.x,fw.y)*.7;
  // --- parement
- vec2 buv=uv*vec2(.27,.42);vec3 br=texture2D(tBrick,buv).rgb,bn=texture2D(tBrickN,buv).rgb,pt=texture2D(tPl,uv*.3).rgb,pn=texture2D(tPlN,uv*.3).rgb;
+ vec2 buv=uv*vec2(.27,.42);vec2 gx=dFdx(uv),gy=dFdy(uv);bool isBrick=st==0||st==3||st==4||st==6;vec3 bn=vec3(.5,.5,.9),pn=vec3(.5,.5,1.),br=textureGrad(tBrick,buv,gx*vec2(.27,.42),gy*vec2(.27,.42)).rgb,pt=textureGrad(tPl,uv*.3,gx*.3,gy*.3).rgb;if(w<.03){if(isBrick)bn=textureGrad(tBrickN,buv,gx*vec2(.27,.42),gy*vec2(.27,.42)).rgb;else pn=textureGrad(tPlN,uv*.3,gx*.3,gy*.3).rgb;}
  float ld=dot(pt,vec3(.333))/.45;vec3 brick=br*vec3(1.62,1.46,1.38)*mix(vec3(1.),vec3(1.08,.92,.86),h11(sd*31.));
- vec3 stone=vec3(.71,.64,.53)*mix(.8,1.1,clamp(ld*.6,0.,1.));bool isBrick=st==0||st==3||st==4||st==6;
+ vec3 stone=vec3(.71,.64,.53)*mix(.8,1.1,clamp(ld*.6,0.,1.));
  if(isBrick){fC=brick;fN=vec3((bn.xy*2.-1.)*.9,1.);fR=bn.b;}else{fC=(st==2?stone:st==5?vec3(.60,.57,.52):pal(h11(sd*17.)))*clamp(.55+.45*ld,.6,1.15);fN=vec3((pn.xy*2.-1.)*.7,1.);fR=.88;}
  fM=0.;fE=vec3(0.);
  float grime=vn(vec2(uv.x*2.3+sd*50.,uv.y*.22))*vn(uv*.7+sd*9.);fC*=1.-.45*grime*smoothstep(0.,1.,.4+.6*uv.y/H);fC*=mix(.62,1.,smoothstep(0.,.9,uv.y+.35*vn(uv*2.)));
  if(nb<.5||uv.y<0.||uv.y>H+.6){return;}
  float b=L/nb,bi=clamp(floor(uv.x/b),0.,nb-1.);vec2 p;p.x=uv.x-(bi+.5)*b;
+ #ifdef LOW
+ if(w>.085&&st!=3&&st!=4){ // vue lointaine : mêmes baies, volets et lumières, sans le détail
+  if(uv.y<g){if(shop){float sid=floor(bi/2.)+sd*331.;fC=mix(fC,shopC(h11(sid)),.6)*.8;fE=vec3(1.,.74,.46)*uShop*.22*step(.35,h11(sid*1.7+3.));}else fC*=st==6?.6:.85;return;}
+  float fh=(H-g)/max(n,1.),fi=clamp(floor((uv.y-g)/fh),0.,n-1.),hw=st==5?b*.5-.28:min(b*.21,.62),y0=st==5?.8:st==2?.12:(fh<2.6?.7:.42),y1=fh-(st==5?.35:st==2?.55:(fh<2.6?.45:.6));p.y=uv.y-g-fi*fh;float wid=bi+fi*37.+sd*977.;
+  if(st!=5)fC=mix(fC,stone*1.05,aaS(p.y-.1,w)*.7);float sy=abs(p.y-(y0+y1)*.5)-(y1-y0)*.5;
+  if(st<2&&b>hw*4.1&&h11(sd*23.)<.85)fC=mix(fC,shutC(h11(sd*41.))*.8,aaS(max(abs(abs(p.x)-hw*1.5-.05)-hw*.48,sy),w));
+  if(st!=5)fC=mix(fC,stone,aaS(max(abs(p.x)-hw,sy)-.15,w)*.6);float a=aaS(max(abs(p.x)-hw,sy),w);
+  fC=mix(fC,vec3(.10,.10,.105),a);fR=mix(fR,.3,a);fE=mix(vec3(1.,.42,.13),vec3(1.,.62,.32),h11(wid*3.))*step(1.-uLit,h11(wid*7.7))*.6*a;return;}
+ #endif
  // --- bandeaux et corniche en pierre
  float top=H-uv.y;
  if(top<.42&&st!=5){float s=smoothstep(.42-w,.42-w-.02,top);fC=mix(fC,st==0?brick*1.08:stone*1.05,s);fN=mix(fN,vec3(0.,sin(top*30.)*.7,1.),s);}

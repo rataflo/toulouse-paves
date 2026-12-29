@@ -21,8 +21,15 @@ Sous Windows, on peut aussi double-cliquer sur `JOUER.bat`. Le jeu s'ouvre sur h
 | Molette, `&` à `_` | choisir l'objet |
 | Espace, C | sauter, s'accroupir |
 | V | voler (Espace monter, C descendre, Maj accélérer), V pour revenir à pied |
+| F | prendre un Vélouse, le rendre à une borne libre ou en descendre ; à vélo, Q et D tournent, Espace sonne |
 | L, M, N | lampe, carte, son |
 | Échap ou P | pause |
+
+Onze lieux de départ sont proposés dans le menu ; ils sont décrits dans `public/js/lieux.js`.
+
+Les stations Vélouse et leurs vélos disponibles (mécaniques en rose, électriques en orange) viennent du flux ouvert VélôToulouse. Le jeu lit ce flux et la météo une seule fois, au lancement. Hors ligne, il reprend le dernier relevé enregistré.
+
+La qualité « Basse », choisie d'office sur les puces graphiques Intel, ajuste seule la résolution pour rester fluide. `node tools/bench.mjs` mesure le coût d'une image.
 
 ## Régénérer la ville
 
@@ -30,6 +37,7 @@ Sous Windows, on peut aussi double-cliquer sur `JOUER.bat`. Le jeu s'ouvre sur h
     curl -A "city-game-builder/1.0" --data-urlencode "data@tools/overpass.txt" https://overpass-api.de/api/interpreter -o data-raw/osm2.json
     node tools/fetch.mjs        # IGN : bâtiments, LiDAR HD, orthophoto, eau
     npm run data                # écrit public/data
+    npm run velouse             # stations de vélos
     npm test                    # test de jeu dans Chrome, serveur lancé
 
 Il faut créer le dossier `data-raw` avant de commencer. `node tools/assets.mjs` retélécharge les textures et modèles.
@@ -38,6 +46,7 @@ Il faut créer le dossier `data-raw` avant de commencer. `node tools/assets.mjs`
 
 - Bâtiments, hydrographie, LiDAR HD, orthophotographie : IGN, Licence Ouverte 2.0
 - Rues, arbres, mobilier, ponts : © les contributeurs d'OpenStreetMap, ODbL. Les fichiers de `public/data` en sont dérivés et restent sous ODbL.
+- Stations de vélos : [VélôToulouse, Toulouse Métropole](https://data.toulouse-metropole.fr/explore/dataset/velotoulouse-disponibilite-temps-reel/), ODbL
 - Météo : [Open-Meteo](https://open-meteo.com/), CC BY 4.0
 - Textures et modèles : [Poly Haven](https://polyhaven.com), CC0
 - Bibliothèques copiées dans `public/lib` : Three.js (MIT), Rapier (Apache 2.0)

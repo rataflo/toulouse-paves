@@ -15,7 +15,19 @@ float lh=max(hh-4.6,0.)/3.6;float lv=cm.g*1.275*exp(-lh*lh);
 reflectedLight.indirectDiffuse+=diffuseColor.rgb*(1.-metalnessFactor)*uLampCol*lv*uLamp*(.55+.45*clamp(wn.y+.35,0.,1.));
 float sv=mix(clamp(cm.b*1.275,0.,1.),1.,smoothstep(0.,22.,hh));float ao2=mix(.45,1.,sv);reflectedLight.indirectDiffuse*=mix(vec3(1.12,1.,.84),vec3(1.),min(uLamp,1.));reflectedLight.indirectDiffuse*=mix(1.,ao2,1.-.35*uLamp*lv);reflectedLight.indirectSpecular*=mix(.3,1.,sv);}
 `;
-export function patch(m,o={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,o.uniforms||{});
+// Mode léger (puces graphiques intégrées) : ombre à 4 lectures lissées, reflet d'ambiance réservé aux surfaces lisses
+export const LOW={on:false};const mats=new Set;export const setLow=v=>{if(LOW.on===v)return;LOW.on=v;for(const m of mats)m.needsUpdate=true};
+{const C=THREE.ShaderChunk,sub=(k,a,b)=>{if(!C[k].includes(a))console.warn('three a changé :',k);C[k]=C[k].replace(a,b)};
+sub('shadowmap_pars_fragment','#if defined( SHADOWMAP_TYPE_PCF )',`#ifdef LOW
+ vec2 sz=shadowMapSize,sc=shadowCoord.xy*sz-.5,sf=fract(sc);vec2 s0=(floor(sc)+.5)/sz,sx=vec2(1./sz.x,0.),sy=vec2(0.,1./sz.y);
+ shadow=mix(mix(texture2DCompare(shadowMap,s0,shadowCoord.z),texture2DCompare(shadowMap,s0+sx,shadowCoord.z),sf.x),mix(texture2DCompare(shadowMap,s0+sy,shadowCoord.z),texture2DCompare(shadowMap,s0+sx+sy,shadowCoord.z),sf.x),sf.y);
+ #elif defined( SHADOWMAP_TYPE_PCF )`);
+sub('lights_fragment_maps','radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );',`
+ #if defined(LOW) && defined(RE_IndirectDiffuse)
+ if(material.roughness>.55)radiance+=iblIrradiance*RECIPROCAL_PI;else
+ #endif
+ radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );`)}
+export function patch(m,o={}){mats.add(m);m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,o.uniforms||{});
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;'+(o.vPars||'')).replace('#include <project_vertex>',`#include <project_vertex>
  {vec4 w=vec4(transformed,1.);
  #ifdef USE_INSTANCING
@@ -28,5 +40,5 @@ export function patch(m,o={}){m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,o
  if(o.metal)f=f.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+o.metal);
  if(o.normal)f=f.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+o.normal);
  if(o.emissive)f=f.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+o.emissive);
- s.fragmentShader=f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LIGHT)};
- m.customProgramCacheKey=()=>o.key||'city';return m}
+ s.fragmentShader=(LOW.on?'#define LOW\n':'')+f.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n'+LIGHT)};
+ m.customProgramCacheKey=()=>(o.key||'city')+(LOW.on?'-l':'');return m}
