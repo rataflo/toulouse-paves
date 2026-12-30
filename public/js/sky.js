@@ -46,7 +46,7 @@ export class Sky{
   this.scene.fog.density=Math.min(.035,Math.max(.0007,2.6/Math.max(w.visibility,60)));
   const snow=[71,73,75,77,85,86].includes(w.weather_code),wet=w.precipitation>0||[51,53,55,61,63,65,80,81,82,95,96,99].includes(w.weather_code);
   this.rainI=wet&&!snow?Math.min(1,.3+w.precipitation/5):0;this.rain.visible=this.rainI>0;this.snow.visible=snow;this.ru.a.value=snow?1:this.rainI;this.ru.col.value.setScalar(.10+.6*day);this.rain.geometry.setDrawRange(0,snow?18000:Math.floor(18000*Math.max(.25,this.rainI)/2)*2);
-  U.uWet.value=wet&&!snow?1:Math.max(0,((w.relative_humidity_2m||60)-80)/40);U.uRain.value=this.rainI;U.uSnow.value=snow?1:0;U.uLamp.value=ss(deg,2,-5)*4.6;this.night=night;this.day=day;
+  U.uWet.value=wet&&!snow?1:Math.max(0,((w.relative_humidity_2m||60)-80)/40);U.uRain.value=this.rainI;U.uSnow.value=snow?1:0;U.uLamp.value=ss(deg,2,-5)*4.6;this.night=night;this.day=day;this.clair=1-.45*cov;
   const ev=(hr>=17||hr<1)?1:hr<6?.12:hr<9?.6:.1;U.uLit.value=night*(hr>=18&&hr<23?.42:hr>=23||hr<1?.2:hr<6?.05:.3)*ev;U.uClosed.value=hr>=20||hr<8?1:0;U.uShop.value=(night>.2?1:.35)*(hr<1.5||hr>7?1:.35);
   this.storm=w.weather_code>=95;this.r.toneMappingExposure=THREE.MathUtils.lerp(1.0,1.22,night)*(1+.35*cov*day);
   this.scene.environmentIntensity=THREE.MathUtils.lerp(1.15,2.2,night);this.env();return{w,hr,deg}}

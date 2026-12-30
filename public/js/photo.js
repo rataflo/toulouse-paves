@@ -9,6 +9,8 @@ const GLOW={
  place:'{vec2 q=fract(vMapUv);float gw=smoothstep(.02,-.03,diffuseColor.r-diffuseColor.b)*step(q.y,.93);float id=h21(floor(vec2(vMapUv.x*4.,q.y*3.7))+floor(vWP.xz*.1));totalEmissiveRadiance+=gw*vec3(1.,.6,.27)*.5*(q.y<.35?uShop:step(1.-uLit,id));}',
  taur21:'totalEmissiveRadiance+=diffuseColor.rgb*uShop*1.1*step(vMapUv.y,.2);',taur52:'',taur36:''};
 // la nuit : pied des murs éclairé par la rue
+// portes de Saint-Sernin : la photo est percée quand l'intérieur est affiché
+const LOC='if(uPorte>.5){vec2 q=vWP.xz-vec2(-182.272,-351.212);q=vec2(q.x*.862-q.y*.5069,q.x*.5069+q.y*.862);float h=vWP.y-3.;',ARC=(c,w,s)=>`{vec2 d=vec2(${c},max(h-${s},0.));if(length(d)<${w}&&h>-1.)discard;}`,PERCE={sernin:LOC+'if(q.x<2.){'+ARC('q.y+2.1','1.27','5.9')+ARC('q.y-2.78','1.27','5.9')+'}}',nef:LOC+'if(q.y>14.&&q.y<17.){'+ARC('q.x-34.15','1.3','3.7')+'}}'};
 const CASE=200,NUIT='totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.68,.4)*uLamp*.07;';
 export async function loadPhotos(ltex){const T={};await Promise.all(NAMES.map(n=>ltex(`tex/${n}.webp`,true,['place','nef','clocher','taur36'].includes(n)).then(t=>{t.anisotropy=12;T[n]=t})));return T}
 // façades photographiées dans la rue (Panoramax), rangées en planches par tools/facades.mjs ; en qualité basse, planches réduites de moitié
@@ -45,7 +47,7 @@ export function photoWalls({T,seg,fac,cf}){
   rel(4,1510,303,331,.55);rel(R+382,PW-6,303,331,.55);rel(4,1510,360,378,.38);rel(R+382,PW-6,360,378,.38);rel(4,1822,704,719,.4);rel(R+62,PW-6,704,719,.4);
   const dm=Math.max(...[1600,1800,1924,2100,2250].map(x=>off(uw(x))));rel(1508,R+385,0,382,1.15,false,dm);for(const[a,b]of[[1530,1570],[1580,1622],[1735,1778],[1790,1833],[R+52,R+95],[R+105,R+148],[R+265,R+305],[R+318,R+358]])rel(a,b,381,668,1.05,true,dm);rel(1515,1838,667,706,1.12,false,dm);rel(R+45,R+375,667,706,1.12,false,dm);
   cf.clock={p:O(uw(1905),yw(440),off(uw(1905))+.12),r:.036*CW/3.848*1}}
- const mats={},mat=n=>mats[n]||(mats[n]=patch(new THREE.MeshStandardMaterial({map:T[n],alphaTest:.5,roughness:.86,side:THREE.DoubleSide}),{key:'photo_'+n,emissive:GLOW[n]||'',rough:'roughnessFactor=mix(.86,.5,uWet*.6);'}));
+ const mats={},mat=n=>mats[n]||(mats[n]=patch(new THREE.MeshStandardMaterial({map:T[n],alphaTest:.5,roughness:.86,side:THREE.DoubleSide}),{key:'photo_'+n,color:PERCE[n]||'',emissive:GLOW[n]||'',rough:'roughnessFactor=mix(.86,.5,uWet*.6);'}));
  const out=Object.entries(B).map(([n,b])=>{const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));return[g,mat(n.split('|')[0])]});
  // clocher de Saint-Sernin : 5 étages octogonaux, garde-corps à clochetons, flèche de pierre
  const tower=([x,z],y0,tiers,spire)=>{const p=[],n=[],uv=[];let y=y0;const ring=(ra,rb,ya,yb,row,k0=0,k1=1)=>{for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/8,b=a+Math.PI/4,m=a+Math.PI/8;const P=[[x+Math.sin(a)*ra,ya,z+Math.cos(a)*ra],[x+Math.sin(b)*ra,ya,z+Math.cos(b)*ra],[x+Math.sin(b)*rb,yb,z+Math.cos(b)*rb],[x+Math.sin(a)*rb,yb,z+Math.cos(a)*rb]];const q=(ra-rb)/2,W=(1-Math.min(1,rb/ra))/2,V=[(row+.004+k0*.992)/7,(row+.004+k1*.992)/7],U=[[.01,V[0]],[.99,V[0]],[.99-W,V[1]],[.01+W,V[1]]];const sl=Math.atan2(ra-rb,yb-ya||.001);for(const j of[0,1,2,0,2,3]){p.push(...P[j]);n.push(Math.sin(m)*Math.cos(sl),Math.sin(sl),Math.cos(m)*Math.cos(sl));uv.push(...U[j])}}};

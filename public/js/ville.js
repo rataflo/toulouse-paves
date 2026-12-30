@@ -1,7 +1,8 @@
 // La ville vue par les règles du jeu (serveur Node ou navigateur) : altitude du sol, tabliers des ponts, cases praticables
+import {amenage} from './interieurs.js';
 let X0,Z0,S,TN,CS,ter,R,BR;export let N=0,G=null;
 // m : city.json, b : octets de city.bin ; à appeler une fois avant de créer une partie
-export const charger=(m,b)=>{({X0,Z0,S,TN,CS}=m);N=S;ter=new Int16Array(b.slice(m.idx.ter.o,m.idx.ter.o+TN*TN*2).buffer);R=b.slice(m.idx.reach.o,m.idx.reach.o+m.idx.reach.n);BR=m.bridges.filter(q=>{const y=q.sec.map(s=>s[3]);return q.n||Math.max(...y)-Math.min(...y)<5});
+export const charger=(m,b)=>{({X0,Z0,S,TN,CS}=m);N=S;ter=new Int16Array(b.slice(m.idx.ter.o,m.idx.ter.o+TN*TN*2).buffer);R=b.slice(m.idx.reach.o,m.idx.reach.o+m.idx.reach.n);amenage(m,[ter],R);BR=m.bridges.filter(q=>{const y=q.sec.map(s=>s[3]);return q.n||Math.max(...y)-Math.min(...y)<5});
  // grille d'un mètre pour les déplacements des monstres : une case passe si ses quatre quarts passent
  G=new Uint8Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)G[j*N+i]=libre2(2*i,2*j)&&libre2(2*i+1,2*j)&&libre2(2*i,2*j+1)&&libre2(2*i+1,2*j+1)?1:0};
 export const ground=(x,z)=>{const u=Math.min(TN-1.001,Math.max(0,(x-X0)/CS)),v=Math.min(TN-1.001,Math.max(0,(z-Z0)/CS)),i=u|0,j=v|0,f=u-i,g=v-j,A=ter[j*TN+i],B=ter[j*TN+i+1],C=ter[(j+1)*TN+i],E=ter[(j+1)*TN+i+1];return(f+g<1?A+(B-A)*f+(C-A)*g:E+(C-E)*(1-f)+(B-E)*(1-g))/100};

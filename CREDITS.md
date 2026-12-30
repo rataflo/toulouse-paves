@@ -23,3 +23,14 @@ Les planches `public/tex/rue*.webp` viennent de photos à 360° publiées sur [P
 | barnes38 | 308 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr) |
 | toulouse_metropole_topo | 107 | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) |
 <!-- /rues -->
+
+## Intérieur de Saint-Sernin
+
+La planche `public/tex/interieur.webp` vient de ces photos de Wikimedia Commons, redressées, recadrées, éclaircies et, pour le maître-autel, détourées. Elle est sous CC BY-SA 4.0.
+
+- [Toulouse Basilique Saint-Sernin Intérieure Ambulatoire Vitrail 1.jpg](<https://commons.wikimedia.org/wiki/File:Toulouse_Basilique_Saint-Sernin_Int%C3%A9rieure_Ambulatoire_Vitrail_1.jpg>), Zairon, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr)
+- [Toulouse Basilique Saint-Sernin Intérieure Ambulatoire Vitrail 2.jpg](<https://commons.wikimedia.org/wiki/File:Toulouse_Basilique_Saint-Sernin_Int%C3%A9rieure_Ambulatoire_Vitrail_2.jpg>), Zairon, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr)
+- [Toulouse Basilique Saint-Sernin Intérieure Ambulatoire Vitrail 3.jpg](<https://commons.wikimedia.org/wiki/File:Toulouse_Basilique_Saint-Sernin_Int%C3%A9rieure_Ambulatoire_Vitrail_3.jpg>), Zairon, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr)
+- [Stained glass window, North transept of Saint-Sernin basilica 01.jpg](<https://commons.wikimedia.org/wiki/File:Stained_glass_window,_North_transept_of_Saint-Sernin_basilica_01.jpg>), Caroline Léna Becker, [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr)
+- [Interior of Basilica St Sernin - 2021-04-16 - 0264.jpg](<https://commons.wikimedia.org/wiki/File:Interior_of_Basilica_St_Sernin_-_2021-04-16_-_0264.jpg>), PierreSelim, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)
+- [Toulouse Basilique Saint-Sernin Intérieure Choeur 2.jpg](<https://commons.wikimedia.org/wiki/File:Toulouse_Basilique_Saint-Sernin_Int%C3%A9rieure_Choeur_2.jpg>), Zairon, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr)

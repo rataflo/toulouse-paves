@@ -44,6 +44,10 @@ Pour jouer à plusieurs sur le même réseau, une personne lance `JOUER-EN-RESEA
 
 Le serveur (`server/`) calcule les monstres, la santé et les scores 20 fois par seconde. Chaque joueur calcule ses propres touches ; le serveur vérifie la cadence, les munitions et les dégâts. Les règles communes sont dans `public/js/arsenal.js`.
 
+## Entrer dans Saint-Sernin
+
+La basilique Saint-Sernin se visite : on entre à pied par les deux portails de la façade ouest ou par la porte sud. La nef, les tribunes, le transept, le chœur, le déambulatoire et l'orgue sont modélisés d'après des photos libres et le plan réel ; les proportions sont proches de la réalité, le détail est simplifié. En combat, les ennemis entrent aussi. `node tools/sernin-tex.mjs` refait la planche d'images et `node tools/sernin-lum.mjs` recalcule la lumière, à relancer après toute modification de `public/js/sernin.js`.
+
 ## Lieux et vélos
 
 Onze lieux de départ sont proposés dans le menu ; ils sont décrits dans `public/js/lieux.js`.
