@@ -24,5 +24,14 @@ export class Snd{
  bell(){if(!this.c)return;const o=this.out(.2,-.3);for(const[k,a]of[[.5,.6],[1,1],[1.19,.6],[1.5,.4],[2,.5],[2.7,.25]])this.tone(o,262*k,4.5/Math.sqrt(k),a*.35)}
  sonnette(){if(!this.c)return;const o=this.out(.28);for(const t of[0,.13])for(const[f,a]of[[2480,.6],[3720,.3],[5230,.15]])this.tone(o,f,.5,a,'sine',t)}
  verrou(){if(!this.c)return;const o=this.out(.4);this.tone(o,900,.07,.5,'square',0,300);this.noise(o,2400,1,.05,.8);this.noise(o,1100,1,.06,.7,'bandpass',.09)}
+ // --- combat
+ arme(w,v=1,pan=0){if(!this.c||v<.02)return;const o=this.out(.75*v,pan);[()=>this.noise(o,700,1.1,.2,.5),()=>{this.noise(o,900,.5,.32,1.4,'lowpass');this.tone(o,120,.2,.9,'triangle',0,45);this.noise(o,3200,.7,.1,.6)},()=>{this.noise(o,2100+Math.random()*500,.8,.05,.55);this.tone(o,210,.05,.4,'square',0,110)},()=>{this.noise(o,420,.7,.3,1.1,'lowpass');this.tone(o,190,.22,.8,'sine',0,60)},()=>{this.tone(o,1500,.4,.35,'sawtooth',0,170);this.tone(o,2300,.3,.25,'sine',0,500)},()=>{this.tone(o,85,.45,1.2,'sine',0,38);this.noise(o,500,.6,.35,1.1,'lowpass');this.tone(o,640,.3,.2)}][w]?.()}
+ boum(v=1,pan=0){if(!this.c||v<.02)return;const o=this.out(v,pan);this.noise(o,330,.5,.75,1.5,'lowpass');this.tone(o,95,.5,1.1,'sine',0,28);this.noise(o,1800,.5,.18,.5)}
+ cri(k,v=1,pan=0){if(!this.c||v<.03)return;const o=this.out(.5*v,pan),r=.9+Math.random()*.2;[()=>{for(const t of[0,.13,.26])this.tone(o,330*r,.12,.5,'triangle',t,250)},()=>this.tone(o,420*r,.75,.35,'sawtooth',0,980),()=>{for(let i=0;i<5;i++)this.tone(o,900+Math.random()*700,.04,.4,'square',i*.05)},()=>this.tone(o,620*r,.5,.4,'sawtooth',0,210),()=>{this.tone(o,130*r,.7,.7,'sawtooth',0,70);this.noise(o,300,.8,.5,.5,'lowpass')},()=>{this.tone(o,62*r,1.2,1,'sawtooth',0,34);this.noise(o,160,.7,1,1,'lowpass')}][k]?.()}
+ bonus(q){if(!this.c)return;const o=this.out(.3);(q?[262,392,523,784]:[523,784]).forEach((f,i)=>this.tone(o,f,.22,.5,'triangle',i*.08))}
+ mal(){if(!this.c)return;const o=this.out(.5);this.tone(o,190,.16,.8,'triangle',0,90);this.noise(o,600,.8,.1,.7)}
+ tac(){if(!this.c)return;this.tone(this.out(.16),1250,.05,.6,'square')}
+ clic(){if(!this.c)return;this.noise(this.out(.3),2600,2,.03,.8)}
+ cor(){if(!this.c)return;const o=this.out(.4);for(const[f,t]of[[147,0],[220,.28],[294,.56]])for(const k of[1,2,3])this.tone(o,f*k,.9,.35/k,'sawtooth',t)}
  thunder(d){if(!this.c)return;const o=this.out(.9);this.noise(o,120,.5,3.2,1,'lowpass',d);this.noise(o,340,.5,1.1,.5,'lowpass',d)}
 }

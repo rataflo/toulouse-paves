@@ -1,0 +1,26 @@
+// Combat avec deux vrais navigateurs et un serveur à part : node tools/test-combat.mjs [dossier d'images]
+import p from 'puppeteer-core';import {spawn} from 'child_process';const dir=process.argv[2],port=5190;let ko=0;const ok=(n,c,d='')=>{if(!c)ko++;console.log(c?'OK ':'KO ',n,d)},w=t=>new Promise(r=>setTimeout(r,t));
+const srv=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:port,NO_OPEN:1},stdio:'inherit'});await w(900);
+const b=await p.launch({executablePath:process.env.CHROME||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:'new',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+try{const err=[];const ouvre=async(l,h)=>{const g=await(await b.createBrowserContext()).newPage();await g.setViewport({width:l,height:h});g.on('pageerror',e=>err.push(e.message));g.on('console',m=>{if(m.type()==='error')err.push(m.text())});await g.goto(`http://localhost:${port}/`);await g.waitForFunction('window.__jeu&&!document.getElementById("menu").hidden',{timeout:60000});return g};
+ const g=await ouvre(1920,1080),J=(f,...a)=>g.evaluate(f,...a),vue=async n=>{if(dir)await g.screenshot({path:`${dir}/${n}.jpg`,type:'jpeg',quality:85})};
+ await J(()=>{__jeu.sky.sel.hour='midi';__jeu.sky.sel.met='clair';__jeu.apply()});await w(1200);await vue('menu');
+ await J(()=>{document.getElementById('pseudo').value='Un';document.getElementById('horde').click()});await g.waitForFunction('__jeu.CB.on&&__jeu.CB.mun[1]>0',{timeout:8000});ok('la horde démarre',true);
+ await g.waitForFunction('__jeu.CB.M.size>7',{timeout:20000});ok('les monstres arrivent',true,await J(()=>__jeu.CB.M.size)+' en vue du serveur');
+ // vise toute seule la cible la plus proche
+ await J(()=>{const j=__jeu,C=j.CB;window.bot=setInterval(()=>{let b=null,d=1e9;const c=j.cam.position;for(const m of C.M.values()){const q=Math.hypot(m.x-c.x,m.z-c.z);if(q<d){d=q;b=m}}if(b){j.P.yaw=Math.atan2(-(b.x-c.x),-(b.z-c.z));j.P.pitch=Math.atan2(b.y+.8-c.y,d);C.feu=d<45}else C.feu=false},30)});
+ let max=0,n=0;for(let i=0;i<10;i++){await w(800);const d=await J(()=>{let d=1e9;for(const m of __jeu.CB.M.values())d=Math.min(d,Math.hypot(m.x-__jeu.cam.position.x,m.z-__jeu.cam.position.z));return d});if(d<13&&n<2)await vue('horde'+(++n))}
+ const s=await J(()=>{const C=__jeu.CB;return{l:C.l,pv:C.pv,mun:C.mun,mort:C.mort,fps:__jeu.CB&&__jeu.lieu.id}});ok('des ennemis tombent',s.l[0][3]>0,s.l[0][3]+' victimes, '+s.pv+' pv');
+ const h=await ouvre(960,540),H=(f,...a)=>h.evaluate(f,...a);await H(()=>__jeu.CB.salon());await h.waitForSelector('#salon button',{timeout:8000});await H(()=>{document.getElementById('pseudo').value='Deux';document.querySelector('#salon button').click()});await h.waitForFunction('__jeu.CB.on&&__jeu.CB.J.size===2',{timeout:8000});await w(500);ok('un deuxième joueur rejoint par le salon',await J(()=>__jeu.CB.J.size===2));
+ const e=await H(()=>{const t=__jeu.body.translation(),j=__jeu.CB.J.get(1);return[t.x,t.z,j.x,j.z]});const v=await J(()=>{const t=__jeu.body.translation(),j=__jeu.CB.J.get(2);return[j.x,j.z,t.x,t.z]});ok('chacun voit l’autre au bon endroit',Math.hypot(e[0]-v[0],e[1]-v[1])<1.5&&Math.hypot(e[2]-v[2],e[3]-v[3])<1.5);
+ await J(()=>{const j=__jeu,o=j.CB.J.get(2),t=j.body.translation();clearInterval(bot);j.CB.feu=false;j.P.yaw=Math.atan2(-(o.x-t.x),-(o.z-t.z));j.P.pitch=0});await w(400);await vue('equipe');
+ ok('monstres identiques des deux côtés',Math.abs(await J(()=>__jeu.CB.M.size)-await H(()=>__jeu.CB.M.size))<=3);
+ await h.close();await g.waitForFunction('__jeu.CB.J.size===1',{timeout:5000});ok('son départ est vu',true);
+ // saut à la roquette et vitesse
+ await J(()=>document.getElementById('quitter').click());ok('retour au menu',await J(()=>!__jeu.CB.on&&!document.getElementById('menu').hidden));
+ await J(()=>document.getElementById('arene').click());await g.waitForFunction('__jeu.CB.on&&__jeu.CB.mode==="arene"',{timeout:8000});await w(600);
+ const y=await J(async()=>{const j=__jeu,C=j.CB;C.mun[3]=5;C.key({key:"'",code:'Digit4'});j.P.pitch=-1.5;const y0=j.body.translation().y;j.key.Space=1;await new Promise(r=>setTimeout(r,120));C.feu=true;await new Promise(r=>setTimeout(r,60));C.feu=false;j.key.Space=0;let m=0;for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,40));m=Math.max(m,j.body.translation().y-y0)}return m});ok('le lance-cassoulet propulse',y>2.6,y.toFixed(1)+' m');
+ const vit=await J(async()=>{const j=__jeu;j.P.pitch=0;let m=0;j.key.KeyW=1;j.key.ShiftLeft=1;for(let i=0;i<25;i++){await new Promise(r=>setTimeout(r,60));m=Math.max(m,Math.hypot(j.P.v.x,j.P.v.z))}j.key.KeyW=0;j.key.ShiftLeft=0;return m});ok('course rapide',vit>9,vit.toFixed(1)+' m/s');await vue('arene');
+ await J(()=>{document.getElementById('libre').click()});await w(700);ok('la balade libre reste intacte',await J(()=>!__jeu.CB.on&&__jeu.items.length>100&&!document.body.classList.contains('combat')));ok('aucune erreur',!err.length,err.slice(0,3).join(' | '));
+}catch(e){ko++;console.log('KO  '+e.message)}finally{await b.close();srv.kill()}
+console.log(ko?ko+' échec(s)':'tout passe');process.exit(ko?1:0);

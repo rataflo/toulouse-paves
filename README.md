@@ -25,6 +25,26 @@ Sous Windows, on peut aussi double-cliquer sur `JOUER.bat`. Le jeu s'ouvre sur h
 | L, M, N | lampe, carte, son |
 | Échap ou P | pause |
 
+## Combat, seul ou en réseau
+
+- **Horde** : jusqu'à 8 joueurs en équipe contre des vagues de monstres. Un colosse arrive toutes les cinq vagues.
+- **Arène** : chacun pour soi, premier à 100 points, avec des monstres dans les rues.
+- **Balade libre** : le jeu d'origine, sans ennemis.
+
+Pour jouer à plusieurs sur le même réseau, une personne lance `JOUER-EN-RESEAU.bat` (ou `npm run reseau`) et donne aux autres l'adresse affichée. `JOUER.bat` garde le jeu accessible depuis ce PC seulement. Il n'y a ni compte ni mot de passe : toute personne qui atteint l'adresse peut jouer.
+
+| Touche | Action |
+| --- | --- |
+| Z Q S D, Maj | courir, sprinter |
+| Espace | sauter ; maintenir pour enchaîner |
+| Clic gauche, clic droit | tirer, viser |
+| Molette, & à - | changer d'arme |
+| Tab, T | scores, message |
+
+Le serveur (`server/`) calcule les monstres, la santé et les scores 20 fois par seconde. Chaque joueur calcule ses propres touches ; le serveur vérifie la cadence, les munitions et les dégâts. Les règles communes sont dans `public/js/arsenal.js`.
+
+## Lieux et vélos
+
 Onze lieux de départ sont proposés dans le menu ; ils sont décrits dans `public/js/lieux.js`.
 
 Les stations Vélouse et leurs vélos disponibles (mécaniques en rose, électriques en orange) viennent du flux ouvert VélôToulouse. Le jeu lit ce flux et la météo une seule fois, au lancement. Hors ligne, il reprend le dernier relevé enregistré.
