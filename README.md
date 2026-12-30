@@ -15,7 +15,8 @@ Sous Windows, on peut aussi double-cliquer sur `JOUER.bat`. Le jeu s'ouvre sur h
 | Z Q S D | se déplacer |
 | Souris | regarder |
 | Maj | courir |
-| Clic droit (ou E) | ramasser ; maintenir en courant pour ramasser au passage |
+| Passer sur un objet | le ramasser, jusqu'à 8 |
+| Clic droit (ou E) | ramasser à distance |
 | Clic gauche | maintenir pour charger la jauge de force, relâcher pour lancer |
 | Clic droit sans objet à portée | viser, voir la trajectoire |
 | Molette, `&` à `_` | choisir l'objet |

@@ -4,6 +4,8 @@ const V3=THREE.Vector3,$=i=>document.getElementById(i),clamp=THREE.MathUtils.cla
 export function buildCombat(h){
  const {scene,cam,P,body,key,snd,ray,burst,decal,toast,std,topY,waterY,store,panOf,main}=h;
  const C={on:false,mort:false,feu:false,w:0,pv:100,arm:0,mun:[],quad:0,id:0,mode:'',vague:0,reste:0,M:new Map,J:new Map,l:[]};let ws=null,cd=0,env=0,finT=0,mortT=0,secousse=0,recul=0,prendT=0,criT=0,rouge=0,marque=0,annT=0;
+ // un clic plus bref qu'une image compte quand même
+ let feuV=false,clicT=0;Object.defineProperty(C,'feu',{get:()=>feuV,set:v=>{if(v&&!feuV)clicT=.3;feuV=v}});
  const dire=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))},att=p=>Math.min(1,9/(p.distanceTo(cam.position)+5));
  // ================= monstres et joueurs : une série d'instances par forme
  const mat=std('#ffffff',.72,.05,{vertexColors:true,emissive:'#1c1714'}),metal=std('#ffffff',.38,.55,{vertexColors:true,emissive:'#14110f'}),grp=new THREE.Group;grp.visible=false;scene.add(grp);
@@ -105,7 +107,7 @@ export function buildCombat(h){
  // ================= commandes
  $('cchat').addEventListener('keydown',e=>{if(e.key==='Enter'){const m=$('cchat').value.trim();if(m)dire({t:'chat',m})}if(e.key==='Enter'||e.key==='Escape'){$('cchat').value='';$('cchat').hidden=true;$('cchat').blur();e.stopPropagation()}});
  C.key=e=>{const k=e.key.toLowerCase(),m=/^Digit([1-6])$/.exec(e.code);if(m){dispo(m[1]-1)?arme(m[1]-1):snd.clic();return true}if(e.code==='Tab'){tableau();return true}if(k==='t'){for(const c in key)key[c]=0;C.feu=false;$('cchat').hidden=false;setTimeout(()=>$('cchat').focus());return true}return!['l','m','n','p'].includes(k)};
- C.molette=d=>change(d);C.pause=v=>{C.feu=false;dire({t:'pause',v})};
+ C.bonus=()=>bons;C.molette=d=>change(d);C.pause=v=>{C.feu=false;dire({t:'pause',v})};
  // déplacement façon Quake : frottement au sol, accélération bornée, contrôle en l'air, sauts enchaînés
  C.vel=dt=>{const f=C.mort?0:(key.KeyW||key.ArrowUp?1:0)-(key.KeyS||key.ArrowDown?1:0),s=C.mort?0:(key.KeyD||key.ArrowRight?1:0)-(key.KeyA||key.ArrowLeft?1:0),l=Math.hypot(f,s),sn=Math.sin(P.yaw),cs=Math.cos(P.yaw),sp=key.KeyC||key.ControlLeft?4:key.ShiftLeft||key.ShiftRight?11.5:8.5,v=P.v,h0=Math.hypot(v.x,v.z);
   if(P.g&&!key.Space&&h0>0){const k=Math.max(0,h0-Math.max(h0,3)*7*dt)/h0;v.x*=k;v.z*=k}if(l){const x=(-sn*f+cs*s)/l,z=(-cs*f-sn*s)/l,c=v.x*x+v.z*z,a=Math.min(Math.max(0,sp-c),(P.g?11:2.6)*sp*dt);v.x+=x*a;v.z+=z*a;if(!P.g){const q=Math.max(0,1.4-c);const b=Math.min(q,30*dt);v.x+=x*b;v.z+=z*b}}const n=Math.hypot(v.x,v.z);if(n>24){v.x*=24/n;v.z*=24/n}};
@@ -113,7 +115,7 @@ export function buildCombat(h){
  // ================= image
  C.frame=(dt,now,act)=>{if(!C.on)return;const t=body.translation();if((env-=dt)<=0){env=.05;if(!C.mort)dire({t:'p',x:+t.x.toFixed(2),y:+t.y.toFixed(2),z:+t.z.toFixed(2),a:+P.yaw.toFixed(3),b:+P.pitch.toFixed(3),w:C.w})}
   if(C.mort){mortT+=dt;const pr=C.mode==='arene'?1.6:6.2,r=Math.ceil(pr-mortT);$('cmorts').textContent=r>0?'Retour possible dans '+r+' s':'Clic ou Espace pour revenir';if(r<=0&&(C.feu||key.Space)&&(finT-=dt)<=0){finT=.4;dire({t:'revivre'})}}
-  cd=Math.max(cd-dt,-dt);if(act&&C.feu&&!C.mort&&cd<=0){cam.updateMatrixWorld();cd+=ARMES[C.w].cad;tire()}C.quad=Math.max(0,C.quad-dt);
+  cd=Math.max(cd-dt,-dt);if(act&&(C.feu||clicT>0)&&!C.mort&&cd<=0){clicT=0;cam.updateMatrixWorld();cd+=ARMES[C.w].cad;tire()}clicT-=dt;C.quad=Math.max(0,C.quad-dt);
   bouge(dt);no=0;for(const f of F)f.n=0;const cp=cam.position;
   criT-=dt;let kam=null,dk=30;for(const m of C.M.values()){glisse(m,now,dt);m.fl=Math.max(0,m.fl-dt*7);const T=MONSTRES[m.k],d=Math.hypot(m.x-cp.x,m.z-cp.z);m.ph+=dt*(T.vol||m.k===0&&m.vit>4?9:m.k===5?m.vit*1.1+.6:2+m.vit*1.7);if(m.k===1&&d<dk){dk=d;kam=m}if(d>230)continue;const n=Math.min(1,(now-m.ne)/250),c=col.setScalar(1);if(m.fl)c.setRGB(1+m.fl*3,1+m.fl*1.5,1+m.fl);else if(m.k===1&&d<14&&now%240<120)c.setRGB(2.4,1,.7);const q=T.r+.65,p=d<q&&!C.mort&&Math.abs(m.y-t.y)<T.h+1.5?q/Math.max(d,.05):1,mx=cp.x+(m.x-cp.x)*p,mz=cp.z+(m.z-cp.z)*p;dessine(F[m.k],mx,m.y,mz,m.yaw,m.ph,m.vit,m.e>3?1:0,c,Math.max(.1,n),m.k===4?Math.min(.12,m.vit*.01):0);if(d<70)sol(m.x,T.vol?topY(m.x,m.z):m.y,m.z,T.r*1.15)}
   if(criT<=0){if(kam){criT=.8;ps.set(kam.x,kam.y,kam.z);snd.cri(1,clamp(1.15-dk/30,0,1),panOf(ps.clone()))}else{criT=rnd(1,2.6);const L=[...C.M.values()].filter(m=>Math.hypot(m.x-cp.x,m.z-cp.z)<45);if(L.length){const m=L[Math.random()*L.length|0],p=new V3(m.x,m.y,m.z);snd.cri(m.k,.55*att(p),panOf(p))}}}
@@ -121,7 +123,7 @@ export function buildCombat(h){
   for(const j of C.J.values()){glisse(j,now,dt);if(j.sp)j.sp.visible=!j.mort;if(j.id===C.id||j.mort)continue;j.ph+=dt*(1+j.vit*1.3);col.set(TEINTES[(j.id-1)%8]);if(j.quad)col.multiplyScalar(2.2);dessine(F[6],j.x,j.y-.88,j.z,j.yaw,j.ph,j.vit,0,col);sol(j.x,topY(j.x,j.z),j.z,.55);j.sp?.position.set(j.x,j.y+1.25,j.z)}
   for(const f of F){for(const o of[f.o,...f.m.map(m=>m.o)]){o.count=f.n;o.visible=f.n>0;if(f.n){o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true}}}ombre.count=no;ombre.visible=no>0;ombre.instanceMatrix.needsUpdate=true;
   // bonus
-  prendT-=dt;bons.forEach((b,i)=>{if(!b.on)return;const d=Math.hypot(b.x-t.x,b.z-t.z);b.o.visible=b.s.visible=d<130;b.o.rotation.y=now*.0018+i;b.o.position.y=b.y+.85+Math.sin(now*.003+i)*.09;if(d<1.6&&Math.abs(t.y-.85-b.y)<2.4&&prendT<=0&&!C.mort&&!(BONUS[b.k].pv&&C.pv>=100)&&!(BONUS[b.k].arm&&C.arm>=100)){prendT=.25;dire({t:'p',x:t.x,y:t.y,z:t.z,a:P.yaw,b:P.pitch,w:C.w});dire({t:'prend',i})}});
+  prendT-=dt;bons.forEach((b,i)=>{if(!b.on)return;const d=Math.hypot(b.x-t.x,b.z-t.z);b.o.visible=b.s.visible=d<130;b.o.rotation.y=now*.0018+i;b.o.position.y=b.y+.85+Math.sin(now*.003+i)*.09;if(d<2.3&&Math.abs(t.y-.85-b.y)<2.4&&prendT<=0&&!C.mort&&!(BONUS[b.k].pv&&C.pv>=100)&&!(BONUS[b.k].arm&&C.arm>=100)){prendT=.25;dire({t:'p',x:t.x,y:t.y,z:t.z,a:P.yaw,b:P.pitch,w:C.w});dire({t:'prend',i})}});
   // effets
   for(let i=0;i<NT;i++){const v=tv[i];v[0]=Math.max(0,v[0]-dt*9);for(let k=0;k<2;k++)for(let c=0;c<3;c++)tc[i*6+k*3+c]=v[c+1]*v[0]*(k?.9:.25)}tg.attributes.color.needsUpdate=true;
   for(const o of rayons)if(o.t>0){o.t-=dt*2.6;o.visible=o.t>0;o.scale.set(.07*Math.max(.01,o.t),.07*Math.max(.01,o.t),o.long);o.material.opacity=Math.max(0,o.t)}for(const s of feux)if(s.t>0){s.t-=dt*2.8;s.visible=s.t>0;s.scale.setScalar(s.r*(1.5+(1-s.t)*1.9));s.material.opacity=Math.max(0,s.t)}
