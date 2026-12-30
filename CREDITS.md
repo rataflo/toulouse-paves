@@ -12,3 +12,14 @@ Ces photos viennent de Wikimedia Commons sous licence [CC BY-SA 4.0](https://cre
 | taur21 | [31 - Toulouse Le N°21 rue du Taur.jpg](<https://commons.wikimedia.org/wiki/File:31_-_Toulouse_Le_N%C2%B021_rue_du_Taur.jpg>) | Didier Descouens | redressée, passants retirés |
 | taur52 | [Immeuble - façade, 52 rue du Taur (Toulouse).jpg](<https://commons.wikimedia.org/wiki/File:Immeuble_-_fa%C3%A7ade,_52_rue_du_Taur_(Toulouse).jpg>) | Abdoucondorcet | redressée |
 | taur36 | [Immeuble - façade, 36 rue du Taur (Toulouse).jpg](<https://commons.wikimedia.org/wiki/File:Immeuble_-_fa%C3%A7ade,_36_rue_du_Taur_(Toulouse).jpg>) | Abdoucondorcet | redressée, étage répété |
+
+<!-- rues -->
+## Façades des rues
+
+Les planches `public/tex/rue*.webp` viennent de photos à 360° publiées sur [Panoramax](https://panoramax.fr/), redressées, recadrées et éclaircies par `tools/facades.mjs`. Elles restent sous CC BY-SA 4.0.
+
+| Auteur | Photos utilisées | Licence |
+| --- | --- | --- |
+| barnes38 | 308 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr) |
+| toulouse_metropole_topo | 107 | [Licence Ouverte 2.0](https://www.etalab.gouv.fr/licence-ouverte-open-licence/) |
+<!-- /rues -->

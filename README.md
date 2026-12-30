@@ -59,6 +59,9 @@ La qualité « Basse », choisie d'office sur les puces graphiques Intel, ajuste
     node tools/fetch.mjs        # IGN : bâtiments, LiDAR HD, orthophoto, eau
     npm run data                # écrit public/data
     npm run velouse             # stations de vélos
+    npm run noms                # noms des rues et des places
+    node tools/recalage.mjs     # photos de rue Panoramax : téléchargement et calage (long, reprend où il s'est arrêté)
+    node tools/facades.mjs      # planches de façades et crédits
     npm test                    # test de jeu dans Chrome, serveur lancé
 
 Il faut créer le dossier `data-raw` avant de commencer. `node tools/assets.mjs` retélécharge les textures et modèles.
@@ -73,7 +76,8 @@ Il faut créer le dossier `data-raw` avant de commencer. `node tools/assets.mjs`
 - Bibliothèques copiées dans `public/lib` : Three.js (MIT), Rapier (Apache 2.0)
 
 - Façades photographiques : Wikimedia Commons, CC BY-SA 4.0, voir [CREDITS.md](CREDITS.md)
+- Façades des rues : photos à 360° de [Panoramax](https://panoramax.fr/), CC BY-SA 4.0 et Licence Ouverte 2.0, auteurs dans [CREDITS.md](CREDITS.md)
 
-Le Capitole, la place du Capitole, Notre-Dame-du-Taur, Saint-Sernin et les n° 21, 36 et 52 de la rue du Taur portent de vraies photos redressées. Ailleurs, les façades sont générées : volumes, hauteurs et toits sont réels, le détail des fenêtres et des vitrines est inventé.
+Le Capitole, la place du Capitole, Notre-Dame-du-Taur, Saint-Sernin et les n° 21, 36 et 52 de la rue du Taur portent de vraies photos redressées. Une partie des autres rues du centre porte des façades tirées de photos de rue, recalées automatiquement sur les bâtiments : on y voit parfois un arbre, un passant ou une voiture. Ailleurs, les façades sont générées : volumes, hauteurs et toits sont réels, le détail des fenêtres et des vitrines est inventé.
 
 La tour Occitanie est un projet qui n'est pas construit. Le modèle est une interprétation libre, à son emplacement prévu, d'après la hauteur, le nombre d'étages et le ruban végétal annoncés.

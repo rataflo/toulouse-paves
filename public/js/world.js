@@ -1,6 +1,6 @@
 // Reconstruction 3D de l'hypercentre à partir de city.bin / city.json
 import * as THREE from 'three';import {mergeGeometries as merge} from 'three/addons/utils/BufferGeometryUtils.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {U,patch} from './light.js';import {facadeMaterial} from './facade.js';import {loadPhotos,photoWalls} from './photo.js';import {buildTower} from './tour.js';
+import {U,patch} from './light.js';import {facadeMaterial} from './facade.js';import {RUES,loadPhotos,loadRues,photoWalls} from './photo.js';import {buildTower} from './tour.js';
 const V3=THREE.Vector3;const rng=(s=>()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0,((s^s>>>14)>>>0)/4294967296)))(77);
 const tr=(g,x,y,z,ry=0,rx=0,rz=0)=>{g.rotateX(rx);g.rotateZ(rz);g.rotateY(ry);g.translate(x,y,z);return g};
 const box=(w,h,d,x=0,y=0,z=0,ry=0)=>tr(new THREE.BoxGeometry(w,h,d),x,y,z,ry);
@@ -10,7 +10,7 @@ export async function loadWorld(scene,R,phys,prog){
  const tex={};prog('Textures…',.05);
  const names=['brick','plaster','tiles','sett','slab','asphalt','grass','bark','rock'];const gl=new GLTFLoader(),models={};const MN={pot:'planter_pot_clay',bag:'trashbag',bench:'painted_wooden_bench',bin:'metal_trash_can',terrace:'outdoor_table_chair_set_01',can:'can_rusted',stone:'moon_rock_02',bottles:'wine_bottles_01'};
  let mask,mask2,meta,buf,PT;
- await Promise.all([loadPhotos(ltex).then(t=>PT=t),...names.flatMap(n=>[ltex(`tex/${n}_d.jpg`,true).then(t=>tex[n+'_d']=t),ltex(`tex/${n}_n.jpg`,false).then(t=>tex[n+'_n']=t)]),ltex('data/mask.png',false,false).then(t=>mask=t),ltex('data/mask2.webp',false,false).then(t=>mask2=t),
+ await Promise.all([loadPhotos(ltex).then(t=>PT=t),loadRues(phys.bas),...names.flatMap(n=>[ltex(`tex/${n}_d.jpg`,true).then(t=>tex[n+'_d']=t),ltex(`tex/${n}_n.jpg`,false).then(t=>tex[n+'_n']=t)]),ltex('data/mask.png',false,false).then(t=>mask=t),ltex('data/mask2.webp',false,false).then(t=>mask2=t),
   ...Object.entries(MN).map(([k,n])=>gl.loadAsync(`models/${n}.glb`).then(g=>models[k]=g.scene)),fetch('data/city.json').then(r=>r.json()).then(j=>meta=j),fetch('data/city.bin').then(r=>r.arrayBuffer()).then(b=>buf=b)]);
  prog('Terrain et façades…',.4);await new Promise(r=>setTimeout(r));
  const sec=n=>{const s=meta.idx[n];return new globalThis[s.t](buf,s.o,s.n)};
@@ -75,7 +75,7 @@ export async function loadWorld(scene,R,phys,prog){
  // ---- façades
  const nF=fac.length/10,fw=512,fh=Math.ceil(nF/256),fd=new Float32Array(fw*fh*4);for(let f=0;f<nF;f++){fd.set(fac.subarray(f*10,f*10+4),f*8);fd.set(fac.subarray(f*10+4,f*10+8),f*8+4)}
  const ft=new THREE.DataTexture(fd,fw,fh,THREE.RGBAFormat,THREE.FloatType);ft.needsUpdate=true;const fm=facadeMaterial(tex,ft);
- const ph=photoWalls({T:PT,seg,fac,cf});phys.photo=ph.done;for(const[g,m]of ph.out)add(g,m);
+ const ph=photoWalls({T:PT,seg,fac,cf});phys.photo=ph.done;for(const[g,m]of ph.out){const o=add(g,m);if(m.map?.isTexture&&RUES.d?.t.includes(m.map))far(o,650)}
  const pre=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}),CELL=200,cells=new Map,cv=new Float32Array(nS*12),ci=new Uint32Array(nS*6);const eP=[];
  for(let s=0;s<nS;s++){const[x0,z0,x1,z1,yb,t0,t1,u,F]=seg.subarray(s*9,s*9+9);const L=Math.hypot(x1-x0,z1-z0)||1,nx=(z1-z0)/L,nz=-(x1-x0)/L,gy=fac[F*10+8];
   cv.set([x0,yb,z0,x1,yb,z1,x1,t1,z1,x0,t0,z0],s*12);ci.set([0,1,2,0,2,3].map(i=>i+s*4),s*6);
